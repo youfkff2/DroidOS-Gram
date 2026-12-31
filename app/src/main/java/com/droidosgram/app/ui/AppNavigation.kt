@@ -37,6 +37,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AccountCircle
@@ -68,10 +69,14 @@ import androidx.compose.runtime.toMutableStateList
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.layer.GraphicsLayer
+import androidx.compose.ui.graphics.layer.drawLayer
+import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
@@ -100,9 +105,11 @@ import com.droidosgram.app.ui.components.BannerHost
 import com.droidosgram.app.ui.components.GlassCircleButton
 import com.droidosgram.app.ui.components.HapticStyle
 import com.droidosgram.app.ui.components.IosSpinner
+import com.droidosgram.app.ui.components.LiquidGlassBox
 import com.droidosgram.app.ui.components.RedCounterBadge
 import com.droidosgram.app.ui.components.glassSurface
 import com.droidosgram.app.ui.components.iosPressable
+import com.droidosgram.app.ui.components.liquidGlassBlurSupported
 import com.droidosgram.app.ui.components.rememberIosHaptics
 import com.droidosgram.app.ui.components.tgGlass
 import com.droidosgram.app.ui.contacts.ContactsScreen
@@ -398,84 +405,98 @@ private fun HomeShell(
     }
 
     Box(modifier = Modifier.fillMaxSize()) {
-        AnimatedContent(
-            targetState = selectedTab,
-            modifier = Modifier.fillMaxSize(),
-            transitionSpec = {
-                // Port of the official tap transition: the tab left stays under
-                // the new one, which fades in over 0.10 s from the slight shrink.
-                (fadeIn(animationSpec = tween(durationMillis = 100)) +
-                    scaleIn(
-                        animationSpec = spring(dampingRatio = 0.86f, stiffness = 380f),
-                        initialScale = tabTransitionScale,
-                    )) togetherWith
-                    (fadeOut(animationSpec = tween(durationMillis = 100)) +
-                        scaleOut(
-                            animationSpec = tween(durationMillis = 120),
-                            targetScale = tabTransitionScale,
-                        ))
-            },
-            label = "homeTab",
-        ) { tab ->
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .zIndex(if (tab == selectedTab) 1f else 0f),
-            ) {
-                holder.SaveableStateProvider(tab.name) {
-                    when (tab) {
-                        HomeTab.Chats -> ChatsScreen(
-                            repo = repo,
-                            chats = chats,
-                            connection = connection,
-                            bottomPadding = contentBottomPadding,
-                            onOpenChat = onOpenChat,
-                            onOpenSearch = onOpenSearch,
-                            onNewChat = onOpenSearch,
-                            onOpenStories = { index ->
-                                if (index == 0) {
-                                    if (demoMode) {
-                                        storyViewerIndex = 0
+        // Record everything behind the floating glass so the tab bar and its
+        // search orb can blur it with RenderEffect on Android 12+.
+        val backdropLayer = rememberGraphicsLayer()
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .drawWithContent {
+                    backdropLayer.record {
+                        this@drawWithContent.drawContent()
+                    }
+                    drawLayer(backdropLayer)
+                },
+        ) {
+            AnimatedContent(
+                targetState = selectedTab,
+                modifier = Modifier.fillMaxSize(),
+                transitionSpec = {
+                    // Port of the official tap transition: the tab left stays under
+                    // the new one, which fades in over 0.10 s from the slight shrink.
+                    (fadeIn(animationSpec = tween(durationMillis = 100)) +
+                        scaleIn(
+                            animationSpec = spring(dampingRatio = 0.86f, stiffness = 380f),
+                            initialScale = tabTransitionScale,
+                        )) togetherWith
+                        (fadeOut(animationSpec = tween(durationMillis = 100)) +
+                            scaleOut(
+                                animationSpec = tween(durationMillis = 120),
+                                targetScale = tabTransitionScale,
+                            ))
+                },
+                label = "homeTab",
+            ) { tab ->
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .zIndex(if (tab == selectedTab) 1f else 0f),
+                ) {
+                    holder.SaveableStateProvider(tab.name) {
+                        when (tab) {
+                            HomeTab.Chats -> ChatsScreen(
+                                repo = repo,
+                                chats = chats,
+                                connection = connection,
+                                bottomPadding = contentBottomPadding,
+                                onOpenChat = onOpenChat,
+                                onOpenSearch = onOpenSearch,
+                                onNewChat = onOpenSearch,
+                                onOpenStories = { index ->
+                                    if (index == 0) {
+                                        if (demoMode) {
+                                            storyViewerIndex = 0
+                                        } else {
+                                            viewModel.showBanner("Posting stories isn't available in this alpha build", false)
+                                        }
+                                    } else if (demoMode) {
+                                        storyViewerIndex = index
                                     } else {
-                                        viewModel.showBanner("Posting stories isn't available in this alpha build", false)
+                                        viewModel.showBanner("Story viewing isn't available in this alpha build", false)
                                     }
-                                } else if (demoMode) {
-                                    storyViewerIndex = index
-                                } else {
-                                    viewModel.showBanner("Story viewing isn't available in this alpha build", false)
-                                }
-                            },
-                            onShowBanner = { message, isError -> viewModel.showBanner(message, isError) },
-                        )
+                                },
+                                onShowBanner = { message, isError -> viewModel.showBanner(message, isError) },
+                            )
 
-                        HomeTab.Contacts -> ContactsScreen(
-                            contacts = contacts,
-                            bottomPadding = contentBottomPadding,
-                            onOpenChat = onOpenContactChat,
-                        )
+                            HomeTab.Contacts -> ContactsScreen(
+                                contacts = contacts,
+                                bottomPadding = contentBottomPadding,
+                                onOpenChat = onOpenContactChat,
+                            )
 
-                        HomeTab.Calls -> CallsScreen(
-                            calls = calls,
-                            demoMode = demoMode,
-                            bottomPadding = contentBottomPadding,
-                            onOpenChat = onOpenChat,
-                            onShowBanner = { message, isError -> viewModel.showBanner(message, isError) },
-                        )
+                            HomeTab.Calls -> CallsScreen(
+                                calls = calls,
+                                demoMode = demoMode,
+                                bottomPadding = contentBottomPadding,
+                                onOpenChat = onOpenChat,
+                                onShowBanner = { message, isError -> viewModel.showBanner(message, isError) },
+                            )
 
-                        HomeTab.Settings -> SettingsScreen(
-                            user = user,
-                            themeMode = themeMode,
-                            hapticsEnabled = hapticsEnabled,
-                            demoMode = demoMode,
-                            bottomPadding = contentBottomPadding,
-                            onOpenProfile = onOpenProfile,
-                            onThemeChange = viewModel::setThemeMode,
-                            onHapticsChange = viewModel::setHapticsEnabled,
-                            onSignOut = {
-                                if (demoMode) viewModel.leaveDemo() else viewModel.signOut()
-                            },
-                            onResetDemo = viewModel::resetDemoData,
-                        )
+                            HomeTab.Settings -> SettingsScreen(
+                                user = user,
+                                themeMode = themeMode,
+                                hapticsEnabled = hapticsEnabled,
+                                demoMode = demoMode,
+                                bottomPadding = contentBottomPadding,
+                                onOpenProfile = onOpenProfile,
+                                onThemeChange = viewModel::setThemeMode,
+                                onHapticsChange = viewModel::setHapticsEnabled,
+                                onSignOut = {
+                                    if (demoMode) viewModel.leaveDemo() else viewModel.signOut()
+                                },
+                                onResetDemo = viewModel::resetDemoData,
+                            )
+                        }
                     }
                 }
             }
@@ -506,6 +527,7 @@ private fun HomeShell(
             unread = totalUnread,
             onSelect = onSelectTab,
             onOpenSearch = onOpenSearch,
+            backdrop = backdropLayer,
             modifier = Modifier
                 .align(Alignment.BottomCenter)
                 .navigationBarsPadding(),
@@ -547,6 +569,7 @@ internal fun HomeTabBar(
     onSelect: (HomeTab) -> Unit,
     onOpenSearch: () -> Unit,
     modifier: Modifier = Modifier,
+    backdrop: GraphicsLayer? = null,
 ) {
     val colors = IosTheme.colors
     val haptics = rememberIosHaptics()
@@ -606,11 +629,24 @@ internal fun HomeTabBar(
     ) {
         // Frosted capsule holding the app tabs. The selected tab sits on a
         // raised liquid-glass lens that slides between items.
-        Box(
+        val blurActive = liquidGlassBlurSupported(backdrop)
+        val capsuleTint = when {
+            blurActive && colors.isDark -> Color(0xFF1C1C1E).copy(alpha = 0.56f)
+            blurActive -> Color.White.copy(alpha = 0.62f)
+            else -> colors.glassStrong
+        }
+        LiquidGlassBox(
+            shape = barShape,
+            backdrop = backdrop,
             modifier = Modifier
                 .weight(1f)
-                .fillMaxHeight()
-                .tgGlass(shape = barShape, strong = true, elevation = barElevation),
+                .fillMaxHeight(),
+            elevation = barElevation,
+            tint = capsuleTint,
+            borderTop = colors.glassBorder,
+            borderBottom = colors.glassBorderSoft,
+            blurRadius = 22.dp,
+            glare = 0.7f,
         ) {
             BoxWithConstraints(
                 modifier = Modifier
@@ -725,18 +761,35 @@ internal fun HomeTabBar(
         }
         Spacer(Modifier.width(10.dp))
         // Separate circular frosted search button, like the official iOS tab bar.
-        GlassCircleButton(
-            onClick = onOpenSearch,
-            size = 62.dp,
-            strong = true,
+        LiquidGlassBox(
+            shape = CircleShape,
+            backdrop = backdrop,
+            modifier = Modifier.size(62.dp),
             elevation = barElevation,
+            tint = capsuleTint,
+            borderTop = colors.glassBorder,
+            borderBottom = colors.glassBorderSoft,
+            blurRadius = 22.dp,
+            glare = 0.7f,
         ) {
-            Icon(
-                imageVector = Icons.Rounded.Search,
-                contentDescription = "Search",
-                tint = colors.label,
-                modifier = Modifier.size(25.dp),
-            )
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .iosPressable(
+                        haptic = HapticStyle.Light,
+                        pressScale = 0.92f,
+                        highlightColor = colors.fillStrong.copy(alpha = 0.30f),
+                        onClick = onOpenSearch,
+                    ),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    imageVector = Icons.Rounded.Search,
+                    contentDescription = "Search",
+                    tint = colors.label,
+                    modifier = Modifier.size(25.dp),
+                )
+            }
         }
     }
 }
