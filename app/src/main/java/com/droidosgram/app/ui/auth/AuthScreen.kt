@@ -295,7 +295,7 @@ private fun PhoneContent(
     }
     Spacer(Modifier.height(16.dp))
     Text(
-        text = "Your phone number is sent directly to Telegram. DroidOS-Gram never stores it on a server.",
+        text = "Your phone number is sent directly to Telegram. DroidOSGram never stores it on a server.",
         color = colors.tertiaryLabel,
         fontSize = 12.sp,
         lineHeight = 17.sp,
@@ -369,7 +369,7 @@ private fun CodeContent(
     }
     Spacer(Modifier.height(16.dp))
     Text(
-        text = "Codes are issued by Telegram and never stored by DroidOS-Gram.",
+        text = "Codes are issued by Telegram and never stored by DroidOSGram.",
         color = colors.tertiaryLabel,
         fontSize = 12.sp,
         lineHeight = 17.sp,

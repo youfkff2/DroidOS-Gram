@@ -244,7 +244,7 @@ fun SettingsScreen(
                     SettingRow(
                         icon = Icons.Rounded.Info,
                         iconBackground = Color(0xFF5856D6),
-                        title = "About DroidOS-Gram",
+                        title = "About DroidOSGram",
                         onClick = { showAbout = true },
                     )
                     IosDivider(inset = 54.dp)
@@ -272,7 +272,7 @@ fun SettingsScreen(
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
                     Text(
-                        text = "DroidOS-Gram",
+                        text = "DroidOSGram",
                         color = colors.secondaryLabel,
                         fontSize = 13.sp,
                         fontWeight = FontWeight.SemiBold,
@@ -539,7 +539,7 @@ private fun ThemePickerSheet(
     IosSheet(onDismiss = onDismiss) {
         SheetHeader(
             title = "Appearance",
-            subtitle = "Choose how DroidOS-Gram looks on this device",
+            subtitle = "Choose how DroidOSGram looks on this device",
             onClose = onDismiss,
         )
         Column(modifier = Modifier.padding(horizontal = 16.dp).padding(bottom = 18.dp)) {
@@ -595,7 +595,7 @@ private fun ThemePickerSheet(
 private fun AboutSheet(onDismiss: () -> Unit) {
     val colors = IosTheme.colors
     IosSheet(onDismiss = onDismiss) {
-        SheetHeader(title = "About DroidOS-Gram", onClose = onDismiss)
+        SheetHeader(title = "About DroidOSGram", onClose = onDismiss)
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -607,7 +607,7 @@ private fun AboutSheet(onDismiss: () -> Unit) {
             AppMark(size = 72.dp)
             Spacer(Modifier.height(14.dp))
             Text(
-                text = "DroidOS-Gram",
+                text = "DroidOSGram",
                 color = colors.label,
                 fontSize = 22.sp,
                 fontWeight = FontWeight.Bold,
@@ -652,7 +652,7 @@ private fun AboutSheet(onDismiss: () -> Unit) {
                 )
                 Spacer(Modifier.width(10.dp))
                 Text(
-                    text = "DroidOS-Gram is not affiliated with, endorsed by, or connected to Telegram Messenger LLP or Apple Inc. Telegram is a trademark of its respective owner. Demo Mode is available only in debug builds and never substitutes for real Telegram data.",
+                    text = "DroidOSGram is not affiliated with, endorsed by, or connected to Telegram Messenger LLP or Apple Inc. Telegram is a trademark of its respective owner. Demo Mode is available only in debug builds and never substitutes for real Telegram data.",
                     color = colors.secondaryLabel,
                     fontSize = 12.5.sp,
                     lineHeight = 18.sp,
@@ -754,7 +754,7 @@ private fun LicensesSheet(onDismiss: () -> Unit) {
                 )
                 Spacer(Modifier.width(8.dp))
                 Text(
-                    text = "DroidOS-Gram contains no code or visual assets copied from Telegram's official apps or third-party forks. The interface and artwork are original.",
+                    text = "DroidOSGram contains no code or visual assets copied from Telegram's official apps or third-party forks. The interface and artwork are original.",
                     color = colors.tertiaryLabel,
                     fontSize = 12.sp,
                     lineHeight = 17.sp,

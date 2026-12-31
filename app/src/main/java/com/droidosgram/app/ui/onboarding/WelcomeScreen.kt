@@ -47,7 +47,7 @@ import com.droidosgram.app.ui.components.SheetHeader
 import com.droidosgram.app.ui.theme.IosTheme
 
 /**
- * Original DroidOS-Gram mark: a white chat bubble with three dots on an iOS-style
+ * Original DroidOSGram mark: a white chat bubble with three dots on an iOS-style
  * blue squircle. Drawn from our own vector so no third-party artwork is used.
  */
 @Composable
@@ -74,7 +74,7 @@ fun AppMark(
     ) {
         Image(
             painter = painterResource(R.drawable.ic_splash_mark),
-            contentDescription = "DroidOS-Gram",
+            contentDescription = "DroidOSGram",
             modifier = Modifier.fillMaxSize().padding(size * 0.05f),
         )
     }
@@ -117,7 +117,7 @@ fun WelcomeScreen(
                 AppMark(size = if (compact) 84.dp else 96.dp)
                 Spacer(Modifier.height(if (compact) 16.dp else 22.dp))
                 Text(
-                    text = "DroidOS-Gram",
+                    text = "DroidOSGram",
                     color = colors.label,
                     fontSize = if (compact) 30.sp else 33.sp,
                     fontWeight = FontWeight.Bold,

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">DroidOS-Gram</string>
+    <string name="app_name">DroidOSGram</string>
     <string name="app_disclaimer">Independent client. Not affiliated with Telegram or Apple.</string>
 </resources>
