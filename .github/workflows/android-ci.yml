@@ -24,9 +24,9 @@ jobs:
       # Optional. When these repository secrets are set, they are compiled into
       # BuildConfig (and therefore into the uploaded debug APK artifact) so that
       # real Telegram sign-in works out of the box. Leave them unset to keep
-      # credentials out of CI artifacts; debug builds then accept API ID/hash
-      # from the in-app "Debug setup" screen instead. Fork PRs never receive
-      # repository secrets. Values are never printed or written to the repo.
+      # credentials out of CI artifacts; the app then shows a clear message on
+      # the sign-in screen instead of contacting Telegram. Fork PRs never
+      # receive repository secrets. Values are never printed or written to the repo.
       TELEGRAM_API_ID: ${{ secrets.TELEGRAM_API_ID }}
       TELEGRAM_API_HASH: ${{ secrets.TELEGRAM_API_HASH }}
 

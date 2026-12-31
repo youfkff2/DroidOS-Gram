@@ -13,8 +13,8 @@ android {
         applicationId = "com.droidosgram.app"
         minSdk = 26
         targetSdk = 37
-        versionCode = 1
-        versionName = "0.1.0-alpha.1"
+        versionCode = 2
+        versionName = "0.2.0-alpha.1"
 
         val apiId = (providers.gradleProperty("TELEGRAM_API_ID").orNull
             ?: providers.environmentVariable("TELEGRAM_API_ID").orNull
@@ -84,6 +84,16 @@ dependencies {
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.coil.compose)
     implementation(libs.tdl.coroutines.android)
+    implementation(libs.lottie.compose)
+    implementation(libs.alpha.video) {
+        // Only local sticker/custom-emoji files are played; URL streaming is handled by TDLib.
+        exclude(group = "dev.mediacache", module = "range-source")
+    }
+    implementation(libs.alpha.video.vpx)
+    implementation(libs.haze)
+    implementation(libs.haze.blur)
+    implementation(libs.haze.blur.materials)
+    implementation(libs.haze.glass)
 
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)
